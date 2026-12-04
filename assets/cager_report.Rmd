@@ -44,18 +44,26 @@ eval(hm_plot$call)
 ## Normalization
 Next, the tag counts are normalized.
 
-### Power-law distributions
-Number of CAGE tags versus number of TSS supported by at least as many tags should follow the power-law distribution.
-The power-law distribution is fitted in the range between the two dotted lines.
-The positions of the dotted lines are modifiable by user with norm_range_min and norm_range_max parameters.
-The total number of tags (T_norm) defaults to 1000000 which corresponds to TPM, but in cases of very deep sequencing this should be adjusted.
 ```{r eval=TRUE, include=TRUE, echo=FALSE}
 print(paste0("The current norm_range_min value is: ", norm_range_min))
 print(paste0("The current norm_range_max value is: ", norm_range_max))
 print(paste0("The current normalization method (norm_method) is: ", norm_method))
 print(paste0("The current T_norm value is: ", T_norm))
 print(paste0("The user provided alpha value is: ", alpha, ". If this value if None, the calculated value shown on the plot is used for normalization. Note: this value cannot be less than 1.05, if the user provides a lower value the code automatically assumes 1.05."))
+```
 
+```{r echo=FALSE, results='asis'}
+if (norm_method == "powerLaw") {
+  cat("### Power-law distributions\n\n")
+  cat("Number of CAGE tags versus number of TSS supported by at least as many tags should follow the power-law distribution. The power-law distribution is fitted in the range between the two dotted lines. The positions of the dotted lines are modifiable by the `norm_range_min` and `norm_range_max` parameters. The total number of tags (`T_norm`) defaults to 1000000, which corresponds to TPM, but in cases of very deep sequencing this should be adjusted.\n\n")
+} else if (norm_method == "simpleTpm") {
+  cat("### TPM normalization\n\nTag counts were normalized to tags per million. No power-law distribution was fitted, so no reverse cumulative plot is generated.\n\n")
+} else if (norm_method == "none") {
+  cat("### No normalization\n\nRaw tag counts were retained. No power-law distribution was fitted, so no reverse cumulative plot is generated.\n\n")
+}
+```
+
+```{r eval=norm_method == "powerLaw", echo=FALSE}
 revc_plot <- readRDS("reverse_cumulative_plot.rds")
 revc_plot
 ```
