@@ -2,6 +2,8 @@
 
 overlapper <- function(ce, sample, remove_gg_initiator, keep_only_yr_yc){
     ctss_raw <- CAGEr::CTSSnormalizedTpmGR(ce, sample=sample)
+    keep <- rep(TRUE, length(ctss_raw))
+
     # TODO: this code is kind of repeated 3 times: for tagclustering, enhancer calling and consensus cluster scoring
     if (remove_gg_initiator) {
         dinuc <- ctss_raw %>%
@@ -15,8 +17,10 @@ overlapper <- function(ce, sample, remove_gg_initiator, keep_only_yr_yc){
         # do not filter when dinucleotide is missing
         not_gg_start[is.na(not_gg_start)] <- TRUE
         # Apply GG initiation filter
-        ctss <- ctss_raw[not_gg_start]
-    } else if (keep_only_yr_yc) {
+        keep <- keep & not_gg_start
+    }
+    
+    if (keep_only_yr_yc) {
         dinuc <- ctss_raw %>%
             GRanges() %>%
             promoters(upstream = 1, downstream = 1) %>%
@@ -29,10 +33,11 @@ overlapper <- function(ce, sample, remove_gg_initiator, keep_only_yr_yc){
         # when YR or YC is the starting dinucleotide, the flag is set to TRUE, else FALSE
         yr_yc_start <- (ctss_raw$dinuc %in% yryc_group)
         # Apply initiation filter
-        ctss <- ctss_raw[yr_yc_start]
-    } else {
-        ctss <- ctss_raw
+        keep <- keep & yr_yc_start
     }
+
+    # Filter CTSS based on the keep vector
+    ctss <- ctss_raw[keep]
 
     overlap <- GenomicRanges::findOverlaps(
             query = consensusClustersGR(ce),
